@@ -2899,7 +2899,7 @@ function renderInspector() {
       content.innerHTML = `
         <div class="stats-box">
           <strong>No Unit Selected</strong>
-          <p style="font-size:12px;color:var(--muted);">Click a <strong>Monster</strong> on the board to view its AI Flowchart, or click an <strong>Adventurer</strong> to inspect their Card Holder Slots &amp; Stat Counter.</p>
+          <p style="font-size:12px;color:var(--muted);">Tap a <strong>Monster</strong> on the map to solve its AI Flowchart &amp; Follow-Up chain, or tap an <strong>Adventurer</strong> token to move it.</p>
         </div>`;
       return;
     }
@@ -3233,5 +3233,12 @@ window.addEventListener('mouseup', () => { isPaintingMap = false; });
   });
   window.addEventListener('mouseup', () => { dragging = false; });
 })();
+
+document.getElementById('toggleDiceBtn')?.addEventListener('click', () => {
+  document.querySelector('.workspace')?.classList.toggle('hide-dice');
+});
+document.getElementById('toggleInspectorBtn')?.addEventListener('click', () => {
+  document.querySelector('.workspace')?.classList.toggle('hide-inspector');
+});
 
 renderAll();

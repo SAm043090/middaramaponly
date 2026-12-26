@@ -161,15 +161,21 @@ button.small {
 /* Main Workspace */
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 460px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   flex: 1;
   min-height: 0;
   min-width: 0;
   overflow: hidden;
 }
 .workspace.has-dice-sidebar {
-  grid-template-columns: 236px minmax(0, 1fr) 460px;
+  grid-template-columns: 198px minmax(0, 1fr) 340px;
 }
+.workspace.hide-dice .dice-sidebar { display: none !important; }
+.workspace.hide-inspector .inspector { display: none !important; }
+.workspace.hide-dice.has-dice-sidebar { grid-template-columns: minmax(0, 1fr) 340px; }
+.workspace.hide-inspector { grid-template-columns: minmax(0, 1fr); }
+.workspace.hide-inspector.has-dice-sidebar { grid-template-columns: 198px minmax(0, 1fr); }
+.workspace.hide-dice.hide-inspector.has-dice-sidebar { grid-template-columns: minmax(0, 1fr); }
 
 /* Map Area */
 .map-pane {
@@ -2659,11 +2665,33 @@ body, button, select, input {
   -webkit-overflow-scrolling: touch;
 }
 
+.fig-hp-badge {
+  font-size: 9px !important;
+  padding: 1px 4px !important;
+  white-space: nowrap;
+  max-width: none !important;
+}
+
+@media (max-width: 1280px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .workspace.has-dice-sidebar {
+    grid-template-columns: 184px minmax(0, 1fr) 300px;
+  }
+  .dice-sidebar {
+    padding: 8px;
+  }
+  .dice-btn-grid {
+    gap: 4px;
+  }
+}
+
 @media (pointer: coarse), (max-width: 1180px) {
   .mode-tab, .menu-btn, .tab-btn, button.small {
-    min-height: 36px;
-    padding: 6px 10px;
-    font-size: 12px;
+    min-height: 34px;
+    padding: 5px 9px;
+    font-size: 11px;
   }
   .sim-zoom-bar button {
     min-width: 34px;
@@ -2671,25 +2699,35 @@ body, button, select, input {
   }
 }
 
-@media (max-width: 1024px) {
+/* Portrait Tablet / Narrow Screen (< 900px): Map on top (58vh), Docked controls below */
+@media (max-width: 899px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
   .workspace,
   .workspace.has-dice-sidebar {
     grid-template-columns: 1fr !important;
-    grid-template-rows: auto minmax(420px, 56vh) auto;
-    height: auto;
-    min-height: calc(100vh - 52px);
-    overflow-y: auto;
+    grid-template-rows: minmax(380px, 56vh) auto auto;
+    overflow: visible;
+  }
+  .map-pane {
+    order: 1;
+    padding: 6px;
   }
   .dice-sidebar {
+    order: 2;
     border-right: none;
-    border-bottom: 1px solid var(--border);
-    max-height: 220px;
-    overflow-y: auto;
+    border-top: 1px solid var(--border);
+    max-height: none;
+    overflow: visible;
   }
   .inspector {
+    order: 3;
     border-left: none;
     border-top: 1px solid var(--border);
-    max-height: 48vh;
+    max-height: 55vh;
   }
   .sim-hover-box {
     max-width: calc(100vw - 24px);
