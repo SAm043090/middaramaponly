@@ -45,7 +45,7 @@ def main():
     port = start_port
     for candidate in range(start_port, start_port + 10):
         try:
-            httpd = socketserver.TCPServer(('127.0.0.1', candidate), handler)
+            httpd = socketserver.TCPServer(('0.0.0.0', candidate), handler)
             port = candidate
             break
         except OSError:
