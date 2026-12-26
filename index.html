@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Middara — Tablet Battlefield &amp; Monster AI</title>
+  <link rel="stylesheet" href="styles.css?v=20261226a" />
+</head>
+<body>
+  <header class="mode-bar">
+    <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="Workspace Mode">
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="map">🧱 Map Builder</button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="deploy">♟ Deploy Units</button>
+      <button class="mode-tab active" role="tab" aria-selected="true" data-mode="sim">🤖 Simulate AI</button>
+    </nav>
+
+    <div class="menu-actions">
+      <button class="menu-btn" id="reevalBtn" title="Re-evaluate selected Monster AI">🔄 Re-Evaluate AI</button>
+      <button class="menu-btn menu-vault-btn" id="openVaultBtn" title="Browse Monster Cards">
+        <span>👹 Monster Cards</span>
+        <span class="menu-pill-count" id="vaultCountBadge">0</span>
+      </button>
+      <button class="menu-btn" id="qrBtn" title="Searchable Middara 1.2 Rules Reference">📖 Rules Ref</button>
+      <span class="menu-sep" aria-hidden="true"></span>
+      <button class="menu-btn" id="newRoundBtn" title="Clear all ✓ Activated badges for a new round">🔄 New Round</button>
+      <button class="menu-btn" id="openSaveModalBtn" title="Save, load, or export JSON encounter">💾 Save / Load</button>
+      <button class="menu-btn danger" id="resetBtn" title="Reset board to default sample">↺ Reset</button>
+    </div>
+  </header>
+
+  <main class="workspace has-dice-sidebar">
+    <aside class="dice-sidebar" id="diceTrayBar" aria-label="Dice Pool"></aside>
+
+    <section class="map-pane">
+      <div class="palette-strip" id="modeToolbar"></div>
+
+      <div class="sim-stage" id="simStage">
+        <div class="sim-zoom-bar" id="simZoomBar" title="Map Zoom (Ctrl/Cmd + Scroll)">
+          <button class="small" id="clearSelBtn" title="Unselect unit to view clean map (Esc)" style="display:none;">👁 Clear</button>
+          <button class="small" id="zoomOutBtn" title="Zoom Out (−)">−</button>
+          <button class="small sim-zoom-readout" id="zoomResetBtn" title="Reset Map Zoom to Fit (100%)">100%</button>
+          <button class="small" id="zoomInBtn" title="Zoom In (+)">+</button>
+        </div>
+
+        <div class="sim-stage-scroll" id="simStageScroll">
+          <div class="sim-board" id="simBoard">
+            <div class="sim-tile-art" id="simTileArt"></div>
+            <div class="sim-grid" id="simGrid"></div>
+            <div class="sim-tokens-layer" id="simTokensLayer"></div>
+            <div class="sim-tokens-layer" id="simGhostLayer"></div>
+            <svg class="sim-svg-layer" id="simSvgLayer"></svg>
+            <div class="sim-figures-layer" id="simFiguresLayer"></div>
+          </div>
+        </div>
+
+        <!-- Floating Hover Step & Follow-Up (FU) Chain Box -->
+        <div class="sim-hover-box" id="simHoverBox">
+          <div class="sim-hover-header" id="simHoverDragHandle">
+            <img id="hoverMonsterImg" src="" alt="" />
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <strong id="hoverMonsterName" style="color:var(--accent);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Monster</strong>
+                <span id="hoverMonsterStats" style="font-size:10px;color:var(--muted);">HP --</span>
+              </div>
+              <div id="hoverMonsterSub" style="font-size:10px;color:var(--muted);">Click Solve or Break Chain per step</div>
+            </div>
+            <button class="small" id="hoverCloseBtn" title="Close Hover Box">✕</button>
+          </div>
+          <div class="sim-hover-body" id="simHoverBody"></div>
+        </div>
+      </div>
+
+      <div class="map-footer">
+        <span id="cellHoverInfo">Tap or hover a square to inspect coordinates &amp; terrain</span>
+        <span id="boardSummaryInfo" style="color:var(--muted);">Tap an Adventurer then tap a square to move · Tap a Monster to solve AI</span>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <nav class="tabs" role="tablist" aria-label="Inspector Tabs">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="ai">🤖 AI Flowchart</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="edit">⚙️ Edit Unit</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="log">📜 Action Log <span class="tab-count-badge" id="logTabBadge">0</span></button>
+      </nav>
+      <div class="tab-content" id="tabContent"></div>
+    </aside>
+  </main>
+
+  <!-- Save / Load / Export JSON Modal -->
+  <div class="modal" id="saveModal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="dialog-panel" style="max-width:640px;">
+      <div class="dialog-header">
+        <div>
+          <h2 id="saveModalTitle">💾 Save, Load &amp; Export Board</h2>
+          <span class="dialog-sub">Store custom tile layouts &amp; unit setups locally or copy JSON</span>
+        </div>
+        <button class="small" id="saveCloseBtn">✕ Close</button>
+      </div>
+      <div id="saveModalBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Card Zoom Lightbox Modal -->
+  <div class="modal" id="zoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomTitle">
+    <div class="modal-box zoom-lightbox">
+      <div class="zoom-lightbox-bar">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <strong id="zoomTitle" style="font-size:15px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Card</strong>
+          <span id="zoomSub" style="font-size:11px;color:var(--muted);"></span>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="small" id="zoomPrevBtn" title="Previous card (←)">◀ Prev</button>
+          <button class="small" id="zoomNextBtn" title="Next card (→)">Next ▶</button>
+          <button class="small primary" id="zoomFlipBtn" title="Flip card (F)">↻ Flip Front / Back</button>
+          <button class="small" id="zoomCloseBtn" title="Close (Esc)">✕ Close</button>
+        </div>
+      </div>
+      <img class="zoom-img" id="zoomImg" src="" alt="Card Zoom" />
+    </div>
+  </div>
+
+  <!-- Rulebook Text Reference Modal -->
+  <div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="dialog-panel rules-ref-panel">
+      <div class="dialog-header">
+        <div>
+          <h2 id="qrTitle">📖 Middara 1.2 Rules Reference</h2>
+          <span class="dialog-sub">Statuses, Combatant Tokens, Keywords, Terrain &amp; Combat, Equipped Limits &amp; Discipline Rules</span>
+        </div>
+        <button class="small" id="qrCloseBtn">✕ Close</button>
+      </div>
+      <div class="rules-ref-controls" id="rulesRefControls"></div>
+      <div class="rules-ref-grid" id="qrGrid"></div>
+    </div>
+  </div>
+
+  <!-- Monster Cards Modal -->
+  <div class="modal" id="vaultModal" role="dialog" aria-modal="true" aria-labelledby="vaultTitle">
+    <div class="dialog-panel vault-panel">
+      <div class="dialog-header">
+        <div>
+          <h2 id="vaultTitle">👹 Monster Cards</h2>
+          <span id="vaultSub" class="dialog-sub">Browse all Core Combatants, Hidden Large, Espers &amp; Bosses (Front / Back)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="small" id="vaultFlipAllBtn" title="Flip all currently visible cards between Front and Back">↻ Flip Visible</button>
+          <button class="small" id="vaultCloseBtn">✕ Close</button>
+        </div>
+      </div>
+      <div class="vault-shell">
+        <aside class="vault-sidebar" id="vaultSidebar" aria-label="Monster Categories"></aside>
+        <div class="vault-main">
+          <div class="vault-toolbar" id="vaultControls"></div>
+          <div class="vault-grid" id="vaultGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=20261226a"></script>
+</body>
+</html>

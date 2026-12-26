@@ -1,0 +1,456 @@
+{
+  "version": "1.2",
+  "source": "UM1 Chapter 1.pdf + Intelligent Combatant Cards 1p2 optimized.pdf + Hidden Large Cards 1p2 optimized.pdf",
+  "enemies": {
+    "cave_sickle": {
+      "name": "Cave Sickle",
+      "type": "SICKLE SWARM",
+      "category": "INTELLIGENT",
+      "stats": {
+        "health": 6,
+        "defense": 8,
+        "movement": 6,
+        "armor": 0,
+        "combatDice": ["purple", "purple"],
+        "conviction": ["white", "purple"],
+        "casting": null,
+        "lootLevel": "MUNDANE"
+      },
+      "symbolAbilities": {
+        "shield": "+1 PHYSICAL DMG"
+      },
+      "passives": [
+        { "name": "Sickle Anatomy", "effect": "IMMUNITY: POISON; movement point cost is not increased by Terrain or allies." },
+        { "name": "Hive Mind", "effect": "Combat Dice & Defense scale with other Cave Sickles within SOI (5): 1->W+P, 2->W+W, 3->W+W+K (+1 Def), 4->W+O+K (+2 Def)." }
+      ],
+      "aiFlowchart": [
+        {
+          "branch": 1,
+          "condition": "opponent_adjacent",
+          "continueDown": false,
+          "actions": [
+            { "type": "melee_attack", "target": "most_damage", "followUp": { "type": "melee_attack", "target": "same", "followUp": { "type": "melee_attack", "target": "same" } } }
+          ]
+        },
+        {
+          "branch": 2,
+          "condition": "opponent_within_range",
+          "range": 4,
+          "continueDown": false,
+          "actions": [
+            { "type": "ranged_attack", "range": 4, "target": "nearest" },
+            { "type": "move_adjacent", "target": "most_damage" },
+            { "type": "melee_attack", "target": "adjacent_most_damage", "followUp": { "type": "inflict_effect", "effect": "Poison", "force": 9 } }
+          ]
+        },
+        {
+          "branch": 3,
+          "condition": "can_move_and_ranged_attack",
+          "range": 4,
+          "continueDown": false,
+          "actions": [
+            { "type": "move_to_range", "range": 4, "target": "nearest" },
+            { "type": "ranged_attack", "range": 4, "target": "nearest" }
+          ]
+        },
+        {
+          "branch": 4,
+          "condition": "otherwise",
+          "continueDown": false,
+          "actions": [
+            { "type": "move_toward", "target": "nearest" }
+          ]
+        }
+      ]
+    },
+    "gevaudan": {
+      "name": "Gevaudan",
+      "type": "BEAST",
+      "category": "INTELLIGENT",
+      "stats": {
+        "health": 12,
+        "defense": 10,
+        "movement": 6,
+        "armor": 0,
+        "combatDice": ["white", "orange"],
+        "conviction": ["white", "white"],
+        "casting": null,
+        "lootLevel": "MUNDANE"
+      },
+      "symbolAbilities": {
+        "shield": "+1 PHYSICAL DMG",
+        "book": "+1 ARMOR PIERCING",
+        "burst": "+2 PHYSICAL DMG"
+      },
+      "passives": [
+        { "name": "Agile", "effect": "First time each turn Gevaudan is Attacked, DODGE (1 Black die)." },
+        { "name": "Ferocious", "effect": "When Gevaudan successfully Dodges an Attack, it Gains Courage." },
+        { "name": "Adrenaline", "effect": "First time each turn it can, COUNTER with a Melee ATK at up to REACH 2." }
+      ],
+      "aiFlowchart": [
+        {
+          "branch": 1,
+          "condition": "opponent_adjacent",
+          "continueDown": false,
+          "actions": [
+            { "type": "melee_attack", "target": "nearest" },
+            { "type": "move_to_range", "range": 2, "target": "farthest", "bonusMove": 4 },
+            { "type": "melee_attack", "reach": 2, "target": "farthest" }
+          ]
+        },
+        {
+          "branch": 2,
+          "condition": "opponent_within_reach",
+          "reach": 2,
+          "continueDown": false,
+          "actions": [
+            { "type": "melee_attack", "reach": 2, "target": "nearest", "followUp": { "type": "pull", "spaces": 2, "force": 11 } }
+          ]
+        },
+        {
+          "branch": 3,
+          "condition": "can_move_and_reach_attack",
+          "reach": 2,
+          "continueDown": false,
+          "actions": [
+            { "type": "move_to_range", "range": 2, "target": "nearest" },
+            { "type": "melee_attack", "reach": 2, "target": "nearest" },
+            { "type": "move_to_range", "range": 2, "target": "farthest" },
+            { "type": "melee_attack", "reach": 2, "target": "farthest" }
+          ]
+        },
+        {
+          "branch": 4,
+          "condition": "otherwise",
+          "continueDown": false,
+          "actions": [
+            { "type": "move_toward", "target": "nearest" }
+          ]
+        }
+      ]
+    },
+    "water_loa": {
+      "name": "Water Loa",
+      "type": "LOA",
+      "category": "INTELLIGENT",
+      "stats": {
+        "health": 12,
+        "defense": 9,
+        "movement": 6,
+        "armor": 0,
+        "combatDice": ["purple", "purple"],
+        "conviction": ["white", "teal"],
+        "casting": ["white"],
+        "lootLevel": "MUNDANE"
+      },
+      "symbolAbilities": {
+        "book": "+1 TO THE ATK ROLL",
+        "burst": "FU: HEAL 2"
+      },
+      "passives": [
+        { "name": "H20", "effect": "ARCANE and ELUSIVE. Ignores Water Terrain and never chooses to leave it. Places Water token on target space on Spell/Attack hit." }
+      ],
+      "aiFlowchart": [
+        {
+          "branch": 1,
+          "condition": "figure_within_soi_with_effect",
+          "soi": 5,
+          "continueDown": true,
+          "actions": [
+            { "type": "cleanse_ally_or_strip_opponent_effect", "soi": 5 }
+          ]
+        },
+        {
+          "branch": 2,
+          "condition": "more_than_one_opponent_adjacent",
+          "continueDown": false,
+          "actions": [
+            { "type": "melee_attack", "target": "most_damage" },
+            { "type": "place_water_adjacent" },
+            { "type": "move_farthest_from_opponents" }
+          ]
+        },
+        {
+          "branch": 3,
+          "condition": "opponent_within_soi",
+          "soi": 5,
+          "continueDown": false,
+          "actions": [
+            { "type": "cast_spell", "force": 6, "target": "lowest_conviction", "effect": "magic_dmg_2_plus_diff" }
+          ]
+        },
+        {
+          "branch": 4,
+          "condition": "can_move_and_ranged_attack",
+          "range": 6,
+          "continueDown": false,
+          "actions": [
+            { "type": "move_to_range", "range": 6, "target": "nearest" },
+            { "type": "ranged_attack", "range": 6, "target": "lowest_armor" }
+          ]
+        }
+      ]
+    },
+    "earth_loa": {
+      "name": "Earth Loa",
+      "type": "LOA",
+      "category": "INTELLIGENT",
+      "stats": {
+        "health": 20,
+        "defense": 8,
+        "movement": 4,
+        "armor": 5,
+        "combatDice": ["white", "white"],
+        "conviction": ["white", "white"],
+        "casting": null,
+        "lootLevel": "MUNDANE"
+      },
+      "symbolAbilities": {
+        "shield": "+1 PHYSICAL DMG",
+        "burst": "+1 PHYSICAL DMG"
+      },
+      "passives": [
+        { "name": "Imposing", "effect": "HULKING." }
+      ],
+      "aiFlowchart": [
+        {
+          "branch": 1,
+          "condition": "ally_within_soi_without_barrier",
+          "soi": 5,
+          "continueDown": true,
+          "actions": [
+            { "type": "grant_effect_to_ally", "effect": "Barrier", "soi": 5 }
+          ]
+        },
+        {
+          "branch": 2,
+          "condition": "more_than_one_opponent_adjacent",
+          "continueDown": true,
+          "actions": [
+            { "type": "aoe_adjacent", "magicDmg": 2, "push": 3, "force": 11 }
+          ]
+        },
+        {
+          "branch": 3,
+          "condition": "can_move_and_reach_attack",
+          "reach": 2,
+          "continueDown": false,
+          "actions": [
+            { "type": "move_to_range", "range": 2, "target": "nearest" },
+            { "type": "melee_attack", "reach": 2, "target": "nearest", "followUp": { "type": "push_and_inflict", "spaces": 2, "effect": "Paralyze", "force": 11 } }
+          ]
+        },
+        {
+          "branch": 4,
+          "condition": "otherwise",
+          "continueDown": false,
+          "actions": [
+            { "type": "move_toward", "target": "nearest" }
+          ]
+        }
+      ]
+    },
+    "animate": {
+      "name": "Animate",
+      "type": "ELDRITCH",
+      "category": "INTELLIGENT",
+      "stats": {
+        "health": 18,
+        "defense": 9,
+        "movement": 6,
+        "armor": 3,
+        "combatDice": ["white", "purple"],
+        "conviction": ["white", "teal"],
+        "casting": ["purple"],
+        "lootLevel": "MUNDANE"
+      },
+      "symbolAbilities": {
+        "book_shield": "+1 PHYSICAL DMG",
+        "burst": "+2 PHYSICAL DMG"
+      },
+      "passives": [
+        { "name": "Chains of Perdition", "effect": "First time each turn Animate hits with an Attack, FU: Make another Attack with same Range & Damage Type against same target." },
+        { "name": "Heavy Cleave", "effect": "First time each turn Animate makes a Melee Attack against an adjacent opponent, EMPOWER the Attack." }
+      ],
+      "aiFlowchart": [
+        {
+          "branch": 1,
+          "condition": "has_damage",
+          "continueDown": true,
+          "actions": [
+            { "type": "heal", "amount": 2 }
+          ]
+        },
+        {
+          "branch": 2,
+          "condition": "opponent_adjacent",
+          "continueDown": false,
+          "actions": [
+            { "type": "melee_attack", "target": "nearest" },
+            { "type": "move_farther_from_target", "spaces": 2, "noBreakAttack": true }
+          ]
+        },
+        {
+          "branch": 3,
+          "condition": "opponent_within_soi",
+          "soi": 5,
+          "continueDown": false,
+          "actions": [
+            { "type": "cast_spell", "force": 6, "target": "lowest_conviction_without_darkness", "effect": "Darkness" },
+            { "type": "ranged_attack", "range": 4, "target": "with_darkness" },
+            { "type": "move_toward", "target": "nearest" },
+            { "type": "melee_attack", "target": "most_damage" }
+          ]
+        },
+        {
+          "branch": 4,
+          "condition": "can_move_and_ranged_attack",
+          "range": 4,
+          "continueDown": false,
+          "actions": [
+            { "type": "move_to_range", "range": 4, "target": "nearest" },
+            { "type": "ranged_attack", "range": 4, "target": "nearest" }
+          ]
+        },
+        {
+          "branch": 5,
+          "condition": "otherwise",
+          "continueDown": false,
+          "actions": [
+            { "type": "move_toward", "target": "nearest" }
+          ]
+        }
+      ]
+    },
+    "merk_hound": {
+      "name": "Merk Hound",
+      "type": "AQUATIC",
+      "category": "INTELLIGENT",
+      "stats": {
+        "health": 16,
+        "defense": 12,
+        "movement": 6,
+        "armor": 0,
+        "combatDice": ["teal", "red"],
+        "conviction": ["teal", "orange"],
+        "casting": null,
+        "lootLevel": "COMMON"
+      },
+      "symbolAbilities": {
+        "shield": "+1 PHYSICAL DMG",
+        "burst": "FU: Inflict Paralyze, FORCE 12"
+      },
+      "passives": [
+        { "name": "Aquatic", "effect": "Ignores Water/Muck; never voluntarily leaves it; if starts turn in Water/Muck, gains +2 Movement." },
+        { "name": "Sticky", "effect": "Adjacent opponents making a Move Action must pass STRENGTH 10 or cannot move." },
+        { "name": "Merk Bound", "effect": "+2 PHYSICAL DMG for each other Merk Hound within SOI." },
+        { "name": "Submerged", "effect": "While in Water/Muck, only adjacent Adventurers may draw LoS/SOI to it." }
+      ],
+      "aiFlowchart": [
+        {
+          "branch": 1,
+          "condition": "opponent_within_range",
+          "range": 8,
+          "continueDown": true,
+          "actions": [
+            { "type": "ranged_attack", "range": 8, "target": "highest_armor", "armorPiercing": 4 }
+          ]
+        },
+        {
+          "branch": 2,
+          "condition": "can_move_and_attack_multiple",
+          "continueDown": false,
+          "actions": [
+            { "type": "move_adjacent_to_most_opponents" },
+            { "type": "melee_attack_all_adjacent" }
+          ]
+        },
+        {
+          "branch": 3,
+          "condition": "can_move_and_melee_attack",
+          "continueDown": false,
+          "actions": [
+            { "type": "move_adjacent", "target": "most_damage" },
+            { "type": "melee_attack", "target": "most_damage" }
+          ]
+        },
+        {
+          "branch": 4,
+          "condition": "otherwise",
+          "continueDown": false,
+          "actions": [
+            { "type": "move_toward", "target": "nearest" }
+          ]
+        }
+      ]
+    },
+    "warden": {
+      "name": "The Warden",
+      "subtitle": "ETERNAL SENTINEL",
+      "type": "ELDRITCH BOSS",
+      "category": "INTELLIGENT",
+      "stats": {
+        "health": 100,
+        "defense": 10,
+        "movement": 3,
+        "armor": 3,
+        "combatDice": ["white", "orange", "black"],
+        "conviction": ["white", "teal"],
+        "casting": ["white"],
+        "lootLevel": "MUNDANE"
+      },
+      "symbolAbilities": {
+        "shield": "+1 PHYSICAL DMG",
+        "burst": "+2 PHYSICAL DMG"
+      },
+      "passives": [
+        { "name": "Mutated Aberration", "effect": "IMMUNITY: CONDEMN. During Status Phase, HEAL 2." }
+      ],
+      "aiFlowchart": [
+        {
+          "branch": 1,
+          "condition": "can_move_toward_opponent",
+          "continueDown": true,
+          "actions": [
+            { "type": "move_toward", "target": "nearest" }
+          ]
+        },
+        {
+          "branch": 2,
+          "condition": "opponent_adjacent",
+          "continueDown": true,
+          "actions": [
+            { "type": "melee_attack", "target": "nearest" },
+            { "type": "move_farther_staying_within_reach", "spaces": 2, "reach": 3 }
+          ]
+        },
+        {
+          "branch": 3,
+          "condition": "opponent_within_reach",
+          "reach": 3,
+          "continueDown": true,
+          "actions": [
+            { "type": "melee_attack", "reach": 3, "target": "nearest", "followUp": { "type": "pull", "spaces": 3, "force": 10 } }
+          ]
+        },
+        {
+          "branch": 4,
+          "condition": "opponent_failed_conviction_this_turn",
+          "continueDown": true,
+          "actions": [
+            { "type": "melee_attack", "reach": 3, "target": "nearest" }
+          ]
+        },
+        {
+          "branch": 5,
+          "condition": "opponent_within_soi",
+          "soi": 5,
+          "continueDown": false,
+          "actions": [
+            { "type": "cast_spell_all_soi", "force": 6, "effect": "Darkness" }
+          ]
+        }
+      ]
+    }
+  }
+}
