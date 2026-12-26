@@ -2699,7 +2699,7 @@ body, button, select, input {
   }
 }
 
-/* Portrait Tablet / Narrow Screen (< 900px): Map on top (58vh), Docked controls below */
+/* Portrait Tablet / Narrow Screen (< 900px): Map on top, Docked collapsible controls below */
 @media (max-width: 899px) {
   body {
     height: auto;
@@ -2708,13 +2708,19 @@ body, button, select, input {
   }
   .workspace,
   .workspace.has-dice-sidebar {
-    grid-template-columns: 1fr !important;
-    grid-template-rows: minmax(380px, 56vh) auto auto;
+    display: flex !important;
+    flex-direction: column;
+    min-height: calc(100vh - 52px);
     overflow: visible;
   }
   .map-pane {
     order: 1;
+    flex: 1 1 60vh;
+    min-height: 420px;
     padding: 6px;
+  }
+  .workspace.hide-dice.hide-inspector .map-pane {
+    min-height: calc(100vh - 60px);
   }
   .dice-sidebar {
     order: 2;

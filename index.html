@@ -38,8 +38,9 @@
 
       <div class="sim-stage" id="simStage">
         <div class="sim-zoom-bar" id="simZoomBar" title="Map Zoom & Panels">
-          <button class="small" id="toggleDiceBtn" title="Show/Hide Dice Pool">🎲</button>
-          <button class="small" id="toggleInspectorBtn" title="Show/Hide AI Panel">🤖</button>
+          <button class="small" id="fullMapBtn" title="Toggle Full-Screen Map">🗺 Full Map</button>
+          <button class="small" id="toggleDiceBtn" title="Show/Hide Dice Pool">🎲 Dice</button>
+          <button class="small" id="toggleInspectorBtn" title="Show/Hide Monster & AI Panel">🤖 AI</button>
           <button class="small" id="clearSelBtn" title="Unselect unit to view clean map (Esc)" style="display:none;">👁 Clear</button>
           <button class="small" id="zoomOutBtn" title="Zoom Out (−)">−</button>
           <button class="small sim-zoom-readout" id="zoomResetBtn" title="Reset Map Zoom to Fit (100%)">100%</button>
@@ -85,6 +86,7 @@
         <button class="tab-btn active" role="tab" aria-selected="true" data-tab="ai">🤖 AI Flowchart</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="edit">⚙️ Edit Unit</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="log">📜 Action Log <span class="tab-count-badge" id="logTabBadge">0</span></button>
+        <button class="small panel-hide-btn" id="collapseInspectorBtn" title="Hide Monster / AI Panel" style="margin-left:auto;flex-shrink:0;">✕</button>
       </nav>
       <div class="tab-content" id="tabContent"></div>
     </aside>

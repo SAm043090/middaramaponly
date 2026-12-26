@@ -1354,8 +1354,9 @@ function renderDiceTray() {
     <div class="dice-tray-top">
       <div class="dice-sidebar-head">
         <strong style="font-size:12px;color:var(--accent);">🎲 Dice Pool</strong>
-        <span class="badge" style="font-size:10px;max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${state.dicePoolLabel || 'Manual Pool'}">${state.dicePoolLabel || 'Manual Pool'}</span>
+        <button class="small panel-hide-btn" id="collapseDiceBtn" title="Hide Dice Pool" style="padding:2px 6px;font-size:11px;">✕</button>
       </div>
+      <div class="badge" style="font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${state.dicePoolLabel || 'Manual Pool'}">${state.dicePoolLabel || 'Manual Pool'}</div>
       <div class="dice-pool-active" title="Click any die in the pool to remove it">
         ${pool.length ? pool.map((k, idx) => {
           const def = DICE_DEFS[k] || DICE_DEFS.white;
@@ -1428,6 +1429,10 @@ function renderDiceTray() {
     renderDiceTray();
   });
   document.getElementById('rollPoolBtn')?.addEventListener('click', rollSharedDicePool);
+  document.getElementById('collapseDiceBtn')?.addEventListener('click', () => {
+    document.querySelector('.workspace')?.classList.add('hide-dice');
+    syncPanelToggleBtns();
+  });
   bar.querySelectorAll('[data-rerollidx]').forEach((b) => {
     b.addEventListener('click', () => rerollSharedDie(Number(b.dataset.rerollidx)));
   });
@@ -3234,11 +3239,49 @@ window.addEventListener('mouseup', () => { isPaintingMap = false; });
   window.addEventListener('mouseup', () => { dragging = false; });
 })();
 
+function syncPanelToggleBtns() {
+  const ws = document.querySelector('.workspace');
+  if (!ws) return;
+  const diceHidden = ws.classList.contains('hide-dice');
+  const inspHidden = ws.classList.contains('hide-inspector');
+  const btnDice = document.getElementById('toggleDiceBtn');
+  const btnInsp = document.getElementById('toggleInspectorBtn');
+  const btnFull = document.getElementById('fullMapBtn');
+  if (btnDice) {
+    btnDice.textContent = diceHidden ? '🎲 Show Dice' : '🎲 Dice';
+    btnDice.classList.toggle('primary', diceHidden);
+  }
+  if (btnInsp) {
+    btnInsp.textContent = inspHidden ? '🤖 Show AI' : '🤖 AI';
+    btnInsp.classList.toggle('primary', inspHidden);
+  }
+  if (btnFull) {
+    const isFull = diceHidden && inspHidden;
+    btnFull.textContent = isFull ? '⊞ Panels' : '🗺 Full Map';
+    btnFull.classList.toggle('primary', isFull);
+  }
+}
+
 document.getElementById('toggleDiceBtn')?.addEventListener('click', () => {
   document.querySelector('.workspace')?.classList.toggle('hide-dice');
+  syncPanelToggleBtns();
 });
 document.getElementById('toggleInspectorBtn')?.addEventListener('click', () => {
   document.querySelector('.workspace')?.classList.toggle('hide-inspector');
+  syncPanelToggleBtns();
+});
+document.getElementById('collapseInspectorBtn')?.addEventListener('click', () => {
+  document.querySelector('.workspace')?.classList.add('hide-inspector');
+  syncPanelToggleBtns();
+});
+document.getElementById('fullMapBtn')?.addEventListener('click', () => {
+  const ws = document.querySelector('.workspace');
+  if (!ws) return;
+  const bothHidden = ws.classList.contains('hide-dice') && ws.classList.contains('hide-inspector');
+  ws.classList.toggle('hide-dice', !bothHidden);
+  ws.classList.toggle('hide-inspector', !bothHidden);
+  syncPanelToggleBtns();
 });
 
 renderAll();
+syncPanelToggleBtns();
